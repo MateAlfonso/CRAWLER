@@ -1,28 +1,24 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Pencil, Plus, Trash } from "lucide-react";
 import { useSites } from "@/lib/sites-context";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { StatusBadge } from "@/components/StatusBadge";
 import { FREQUENCY_OPTIONS, type Site } from "@/lib/types";
 
 export default function SitesPage() {
-  const { sites, addSite, removeSite } = useSites();
+  const { sites, removeSite } = useSites();
+  const [siteToDelete, setSiteToDelete] = useState<Site | null>(null);
   const activeCount = sites.filter(site => site.active).length;
   const inactiveCount = sites.length - activeCount;
 
-  // Temporal: hasta que exista el formulario de /sites/new
-  function handleClick() {
-    const n = sites.length + 1;
-    addSite({
-      name: `Sitio de prueba ${n}`,
-      url: `https://example.com/${n}`,
-      accountId: "account-id-placeholder",
-      depth: 2,
-      frequency: 6,
-      extractionScript: "function extract() { return document.title; }",
-      active: n % 2 === 1,
-    });
+  function handleConfirmDelete() {
+    if (siteToDelete) {
+      removeSite(siteToDelete._id);
+    }
+    setSiteToDelete(null);
   }
 
   return (
@@ -59,19 +55,18 @@ export default function SitesPage() {
       ) : (
         <ul className="divide-y divide-gray-200">
           {sites.map(site => (
-            <SiteRow key={site._id} site={site} onDelete={() => removeSite(site._id)} />
+            <SiteRow key={site._id} site={site} onDelete={() => setSiteToDelete(site)} />
           ))}
         </ul>
       )}
 
-      <div className="py-6 text-center">
-        <button
-          onClick={handleClick}
-          className="text-sm font-medium text-green-700 hover:underline"
-        >
-          Agregar sitio de prueba
-        </button>
-      </div>
+      <ConfirmDialog
+        open={siteToDelete !== null}
+        title="Eliminar sitio"
+        message={`¿Eliminar "${siteToDelete?.name}"? Esta acción no se puede deshacer.`}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setSiteToDelete(null)}
+      />
     </div>
   );
 }

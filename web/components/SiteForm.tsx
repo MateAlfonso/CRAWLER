@@ -4,15 +4,30 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { CodeEditorField } from "@/components/CodeEditorField";
 import { FREQUENCY_OPTIONS, type CreateSiteInput } from "@/lib/types";
+import { useState } from "react";
 
 const DEFAULT_EXTRACTION_SCRIPT = `function extract(request, response) {
-  let $ = ... // cargar response con Cheerio
+  let $ = ...
   return [{
     name: $('title').text(),
     url: request.url,
     description: $('meta[name="description"]').attr('content') || $('p').text()
   }];
 }`;
+
+const DEFAULT_PAGE_RESOLVER_SCRIPT = `function pageResolver(request, response) {
+  const $ = response.body;
+  const links = [];
+
+  $('a[href]').each(function () {
+    const href = $(this).attr('href');
+    if (href && href.startsWith('/')) {
+      links.push(request.baseUrl + href);
+    }
+  });
+
+  return links;
+}`
 
 export const DEFAULT_SITE_VALUES: CreateSiteInput = {
   name: "",
@@ -21,7 +36,7 @@ export const DEFAULT_SITE_VALUES: CreateSiteInput = {
   frequency: 24,
   active: true,
   extractionScript: DEFAULT_EXTRACTION_SCRIPT,
-  pageResolverScript: "",
+  pageResolverScript: DEFAULT_PAGE_RESOLVER_SCRIPT,
   accountId: "account-id-placeholder",
 };
 
@@ -31,23 +46,25 @@ type SiteFormProps = {
   title: string;
   submitLabel: string;
   initialValues?: CreateSiteInput;
+  takenUrls: string[];
   onSubmit: (input: CreateSiteInput) => void;
 };
 
-export function SiteForm({ title, submitLabel, initialValues, onSubmit }: SiteFormProps) {
-  // TODO (Mateo): reemplazar por un useState<CreateSiteInput> que arranque
-  // con initialValues (edición) o con DEFAULT_SITE_VALUES (alta).
-  const values: CreateSiteInput = initialValues ?? DEFAULT_SITE_VALUES;
+export function SiteForm({ title, submitLabel, initialValues, takenUrls, onSubmit }: SiteFormProps) {
+  const [values, setValues] = useState<CreateSiteInput>(initialValues ?? DEFAULT_SITE_VALUES);
+  const [errors, setErrors] = useState<SiteFormErrors>({});
 
-  // TODO (Mateo): actualizar `values` sin mutarlo (como en updateSite).
-  function setField<K extends keyof CreateSiteInput>(field: K, value: CreateSiteInput[K]) {}
-
-  // TODO (Mateo): llenar con el mensaje de error de cada campo inválido.
-  const errors: SiteFormErrors = {};
+  function setField<K extends keyof CreateSiteInput>(field: K, value: CreateSiteInput[K]) {
+    setValues(prev => ({ ...prev, [field]: value }));
+  }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // TODO (Mateo): validar `values`; si está todo bien, llamar a onSubmit(values).
+    const newErrors = validate(values, takenUrls);
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length === 0) {
+      onSubmit(values);
+    }
   }
 
   return (
@@ -173,6 +190,49 @@ export function SiteForm({ title, submitLabel, initialValues, onSubmit }: SiteFo
       </footer>
     </form>
   );
+}
+
+function validate(values: CreateSiteInput, takenUrls: string[]): SiteFormErrors {
+  const errors: SiteFormErrors = {};
+
+  if (values.name.trim() === "") {
+    errors.name = "El nombre del sitio es obligatorio.";
+  }
+  const urlError = validateUrl(values.url, takenUrls);
+  if (urlError) {
+    errors.url = urlError;
+  }
+  if (!Number.isInteger(values.depth) || values.depth < 1) {
+    errors.depth = "La profundidad debe ser un número entero mayor o igual a 1.";
+  }
+  if (!FREQUENCY_OPTIONS.some(option => option.value === values.frequency)) {
+    errors.frequency = "La frecuencia seleccionada no es válida.";
+  }
+  if (values.extractionScript.trim() === "") {
+    errors.extractionScript = "El script de extracción es obligatorio.";
+  }
+
+  return errors;
+}
+
+function validateUrl(url: string, takenUrls: string[]): string | undefined {
+  if (url.trim() === "") return "La URL del sitio es obligatoria.";
+
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return "La URL no es válida.";
+  }
+
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    return "La URL tiene que empezar con http:// o https://.";
+  }
+  const takenHrefs = takenUrls.map(taken => new URL(taken).href);
+  if (takenHrefs.includes(parsed.href)) {
+    return "La URL ya está siendo utilizada por otro sitio.";
+  }
+  return undefined;
 }
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
