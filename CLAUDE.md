@@ -108,4 +108,10 @@ Estas son cosas que el enunciado deja abiertas y que conviene que decida y justi
 
 ## Estado del proyecto
 
-Por ahora solo existe el enunciado (`CRAWLER_Idea.pdf`). Sin código, sin stack elegido, sin repo git inicializado todavía.
+- `api/`: NestJS + Mongoose, CRUD de `Account` y `Site`. Sin CORS todavía. Sin módulos de snapshots/jobs/documentos.
+- `web/`: Next.js 16 (App Router, TypeScript, Tailwind), puerto 3001. Sigue un mockup de Figma Make (single-tenant).
+
+### Decisiones del frontend (2026-10-05)
+- Esta entrega: front solo para **Site**, con estado en memoria (Context), sin conectar a la API.
+- Diferido para después: UI de Accounts (listado/alta/detalle, API Key + regenerar), selector de `accountId` en el form de Site, ítem "Cuentas" en el sidebar, y qué pasa al borrar una Account con Sites. El mockup muestra la API Key por sitio, pero el backend la modela por cuenta: resolverlo cuando se haga Accounts.
+- También diferido: vista de snapshots/documentos del mockup y los estados "Crawling"/"Error" (necesitan el módulo de jobs). Por ahora el badge es Activo/Inactivo (`Site.active`).
