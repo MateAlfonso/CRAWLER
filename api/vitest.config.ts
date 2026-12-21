@@ -9,5 +9,7 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.spec.ts'],
+    // Lo requiere isolated-vm (sandbox del crawler) desde Node 20.
+    execArgv: ['--no-node-snapshot'],
   },
 });
