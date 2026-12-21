@@ -2,14 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bird, House, Plus } from "lucide-react";
+import { Bird, House, LogOut, Plus } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/sites", label: "Inicio", icon: House },
   { href: "/sites/new", label: "Nuevo Crawler", icon: Plus },
 ];
 
-export function Sidebar() {
+type SidebarProps = {
+  name: string;
+  email: string;
+  logoutHref: string;
+};
+
+export function Sidebar({ name, email, logoutHref }: SidebarProps) {
   const pathname = usePathname();
 
   return (
@@ -40,13 +46,21 @@ export function Sidebar() {
       </nav>
 
       <div className="mt-auto flex items-center gap-3 border-t border-gray-200 px-4 py-4">
-        <div className="flex size-8 items-center justify-center rounded-full bg-gray-100 text-xs font-semibold">
-          AD
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-semibold">
+          {name.slice(0, 2).toUpperCase()}
         </div>
-        <div>
-          <p className="text-sm font-medium">Admin</p>
-          <p className="text-xs text-gray-500">admin@example.com</p>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium">{name}</p>
+          <p className="truncate text-xs text-gray-500">{email}</p>
         </div>
+        <a
+          href={logoutHref}
+          aria-label="Cerrar sesión"
+          title="Cerrar sesión"
+          className="text-gray-500 hover:text-gray-900"
+        >
+          <LogOut className="size-4" />
+        </a>
       </div>
     </aside>
   );

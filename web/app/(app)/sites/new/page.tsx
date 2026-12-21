@@ -9,8 +9,8 @@ export default function NewSitePage() {
   const { sites, addSite } = useSites();
   const router = useRouter();
 
-  function handleSubmit(input: CreateSiteInput) {
-    addSite(input);
+  async function handleSubmit(input: CreateSiteInput) {
+    await addSite(input);
     router.push("/sites");
   }
 

@@ -37,7 +37,6 @@ export const DEFAULT_SITE_VALUES: CreateSiteInput = {
   active: true,
   extractionScript: DEFAULT_EXTRACTION_SCRIPT,
   pageResolverScript: DEFAULT_PAGE_RESOLVER_SCRIPT,
-  accountId: "account-id-placeholder",
 };
 
 type SiteFormErrors = Partial<Record<keyof CreateSiteInput, string>>;
@@ -47,23 +46,32 @@ type SiteFormProps = {
   submitLabel: string;
   initialValues?: CreateSiteInput;
   takenUrls: string[];
-  onSubmit: (input: CreateSiteInput) => void;
+  onSubmit: (input: CreateSiteInput) => Promise<void>;
 };
 
 export function SiteForm({ title, submitLabel, initialValues, takenUrls, onSubmit }: SiteFormProps) {
   const [values, setValues] = useState<CreateSiteInput>(initialValues ?? DEFAULT_SITE_VALUES);
   const [errors, setErrors] = useState<SiteFormErrors>({});
+  const [saving, setSaving] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   function setField<K extends keyof CreateSiteInput>(field: K, value: CreateSiteInput[K]) {
     setValues(prev => ({ ...prev, [field]: value }));
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const newErrors = validate(values, takenUrls);
     setErrors(newErrors);
-    if (Object.keys(newErrors).length === 0) {
-      onSubmit(values);
+    if (Object.keys(newErrors).length > 0) return;
+
+    setSaving(true);
+    setSubmitError(null);
+    try {
+      await onSubmit(toInput(values));
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "No se pudo guardar el sitio.");
+      setSaving(false);
     }
   }
 
@@ -174,7 +182,12 @@ export function SiteForm({ title, submitLabel, initialValues, takenUrls, onSubmi
         </Card>
       </div>
 
-      <footer className="sticky bottom-0 flex justify-end gap-3 border-t border-gray-200 bg-white px-8 py-4">
+      <footer className="sticky bottom-0 flex items-center justify-end gap-3 border-t border-gray-200 bg-white px-8 py-4">
+        {submitError && (
+          <p role="alert" className="mr-auto text-sm text-red-600">
+            {submitError}
+          </p>
+        )}
         <Link
           href="/sites"
           className="rounded-full bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200"
@@ -183,13 +196,21 @@ export function SiteForm({ title, submitLabel, initialValues, takenUrls, onSubmi
         </Link>
         <button
           type="submit"
-          className="rounded-full bg-green-300 px-5 py-2 text-sm font-semibold text-green-950 hover:bg-green-400"
+          disabled={saving}
+          className="rounded-full bg-green-300 px-5 py-2 text-sm font-semibold text-green-950 hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {submitLabel}
+          {saving ? "Guardando…" : submitLabel}
         </button>
       </footer>
     </form>
   );
+}
+
+// Al editar, los valores iniciales son un Site completo: nos quedamos solo con
+// los campos editables (sin _id, createdAt, etc.).
+function toInput(values: CreateSiteInput): CreateSiteInput {
+  const { name, url, depth, frequency, extractionScript, pageResolverScript, active } = values;
+  return { name, url, depth, frequency, extractionScript, pageResolverScript, active };
 }
 
 function validate(values: CreateSiteInput, takenUrls: string[]): SiteFormErrors {
@@ -228,7 +249,8 @@ function validateUrl(url: string, takenUrls: string[]): string | undefined {
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
     return "La URL tiene que empezar con http:// o https://.";
   }
-  const takenHrefs = takenUrls.map(taken => new URL(taken).href);
+  // URL.parse devuelve null en vez de tirar error si la URL guardada es inválida.
+  const takenHrefs = takenUrls.map(taken => URL.parse(taken)?.href);
   if (takenHrefs.includes(parsed.href)) {
     return "La URL ya está siendo utilizada por otro sitio.";
   }

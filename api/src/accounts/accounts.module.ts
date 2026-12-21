@@ -12,5 +12,6 @@ import { Account, AccountSchema } from './schemas/account.schema.js';
   ],
   controllers: [AccountsController],
   providers: [AccountsService],
+  exports: [AccountsService],
 })
 export class AccountsModule {}

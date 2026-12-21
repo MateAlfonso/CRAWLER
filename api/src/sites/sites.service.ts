@@ -2,43 +2,42 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateSiteDto } from './dto/create-site.dto.js';
 import { UpdateSiteDto } from './dto/update-site.dto.js';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { Site, SiteDocument } from './schemas/site.schemas.js';
 
+// Todo filtra por accountId: un sitio de otra cuenta se comporta como inexistente.
 @Injectable()
 export class SitesService {
   constructor(
     @InjectModel(Site.name)
     private readonly siteModel: Model<SiteDocument>
   ) {}
-  
-  create(dto: CreateSiteDto) {
-    return this.siteModel.create(dto);
+
+  create(accountId: Types.ObjectId, dto: CreateSiteDto) {
+    return this.siteModel.create(Object.assign({}, dto, { accountId }));
   }
 
-  // 
-  findAll(accountId?: string) {
-    const query = accountId ? { accountId } : {};
-    return this.siteModel.find(query).exec();
+  findAll(accountId: Types.ObjectId) {
+    return this.siteModel.find({ accountId }).exec();
   }
 
-  async findOne(id: string) {
-    const site = await this.siteModel.findById(id).exec();
+  async findOne(accountId: Types.ObjectId, id: string) {
+    const site = await this.siteModel.findOne({ _id: id, accountId }).exec();
     if (!site) throw new NotFoundException(`Site ${id} not found`);
     return site;
   }
 
-  async update(id: string, updateSiteDto: UpdateSiteDto) {
-    const site = await this.siteModel.findByIdAndUpdate(id, updateSiteDto, { new: true }).exec();
+  async update(accountId: Types.ObjectId, id: string, updateSiteDto: UpdateSiteDto) {
+    const site = await this.siteModel
+      .findOneAndUpdate({ _id: id, accountId }, updateSiteDto, { returnDocument: 'after' })
+      .exec();
     if (!site) throw new NotFoundException(`Site ${id} not found`);
     return site;
   }
 
-  async remove(id: string) {
-    const site = await this.siteModel.findByIdAndDelete(id).exec();
+  async remove(accountId: Types.ObjectId, id: string) {
+    const site = await this.siteModel.findOneAndDelete({ _id: id, accountId }).exec();
     if (!site) throw new NotFoundException(`Site ${id} not found`);
     return site;
   }
-
-  /* Regenerar API key para un site ?? */
 }

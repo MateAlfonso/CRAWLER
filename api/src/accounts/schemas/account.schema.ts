@@ -7,6 +7,10 @@ export type AccountDocument = HydratedDocument<Account>;
 
 @Schema({ timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } })
 export class Account {
+  // Id del usuario en Auth0 (`sub` del token). Sparse: las cuentas previas al login no lo tienen.
+  @Prop({ type: String, unique: true, sparse: true })
+  auth0Id?: string;
+
   @Prop({ required: true })
   name: string;
 

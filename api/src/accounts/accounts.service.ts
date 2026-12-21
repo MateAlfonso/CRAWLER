@@ -1,10 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { randomUUID } from 'node:crypto';
 import { Account, AccountDocument } from './schemas/account.schema.js';
-import { CreateAccountDto } from './dto/create-account.dto.js';
-import { UpdateAccountDto } from './dto/update-account.dto.js';
 
 @Injectable()
 export class AccountsService {
@@ -13,37 +11,27 @@ export class AccountsService {
     private readonly accountModel: Model<AccountDocument>,
   ) {}
 
-  create(dto: CreateAccountDto) {
-    return this.accountModel.create(dto);
+  findByAuth0Id(auth0Id: string) {
+    return this.accountModel.findOne({ auth0Id }).exec();
   }
 
-  findAll() {
-    return this.accountModel.find().exec();
+  async createFromAuth0(auth0Id: string, profile: { name: string; email: string }) {
+    try {
+      return await this.accountModel.create({ auth0Id, ...profile });
+    } catch (error) {
+      // Si otro pedido simultáneo del mismo usuario la creó primero, se usa esa.
+      // Si no, el email es de otra cuenta: el error sigue y termina en 409.
+      const existing = await this.findByAuth0Id(auth0Id);
+      if (existing) return existing;
+      throw error;
+    }
   }
 
-  async findOne(id: string) {
-    const account = await this.accountModel.findById(id).populate('Sites', 'name url').exec();
-    if (!account) throw new NotFoundException(`Account ${id} not found`);
-    return account;
-  }
-
-  async update(id: string, dto: UpdateAccountDto) {
-    const account = await this.accountModel.findByIdAndUpdate(id, dto, { new: true }).exec();
-    if (!account) throw new NotFoundException(`Account ${id} not found`);
-    return account;
-  }
-
-  async remove(id: string) {
-    const account = await this.accountModel.findByIdAndDelete(id).exec();
-    if (!account) throw new NotFoundException(`Account ${id} not found`);
-    return account;
-  }
-  
-  /* Regenerar API key para un account ?? */
-
-  async regenerateApiKey(id: string) {
-    const account = await this.accountModel.findByIdAndUpdate(id, { apiKey: randomUUID() }, { new: true }).exec();
-    if (!account) throw new NotFoundException(`Account ${id} not found`);
+  async regenerateApiKey(id: Types.ObjectId) {
+    const account = await this.accountModel
+      .findByIdAndUpdate(id, { apiKey: randomUUID() }, { returnDocument: 'after' })
+      .exec();
+    if (!account) throw new NotFoundException(`Account ${id.toString()} not found`);
     return account;
   }
 }

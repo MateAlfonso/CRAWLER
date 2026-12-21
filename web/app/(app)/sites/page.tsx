@@ -5,20 +5,27 @@ import Link from "next/link";
 import { Pencil, Plus, Trash } from "lucide-react";
 import { useSites } from "@/lib/sites-context";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { LoadError, LoadingMessage } from "@/components/LoadState";
 import { StatusBadge } from "@/components/StatusBadge";
 import { FREQUENCY_OPTIONS, type Site } from "@/lib/types";
 
 export default function SitesPage() {
-  const { sites, removeSite } = useSites();
+  const { sites, loading, error, reload, removeSite } = useSites();
   const [siteToDelete, setSiteToDelete] = useState<Site | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const activeCount = sites.filter(site => site.active).length;
   const inactiveCount = sites.length - activeCount;
 
-  function handleConfirmDelete() {
-    if (siteToDelete) {
-      removeSite(siteToDelete._id);
-    }
+  async function handleConfirmDelete() {
+    if (!siteToDelete) return;
+    const { _id } = siteToDelete;
     setSiteToDelete(null);
+    setDeleteError(null);
+    try {
+      await removeSite(_id);
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : "No se pudo eliminar el sitio.");
+    }
   }
 
   return (
@@ -48,7 +55,17 @@ export default function SitesPage() {
         </Link>
       </header>
 
-      {sites.length === 0 ? (
+      {deleteError && (
+        <p role="alert" className="bg-red-50 px-8 py-3 text-sm text-red-700">
+          {deleteError}
+        </p>
+      )}
+
+      {loading ? (
+        <LoadingMessage>Cargando sitios…</LoadingMessage>
+      ) : error ? (
+        <LoadError message={error} onRetry={reload} />
+      ) : sites.length === 0 ? (
         <p className="py-24 text-center text-sm text-gray-500">
           Todavía no hay sitios registrados.
         </p>

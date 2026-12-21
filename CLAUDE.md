@@ -108,10 +108,12 @@ Estas son cosas que el enunciado deja abiertas y que conviene que decida y justi
 
 ## Estado del proyecto
 
-- `api/`: NestJS + Mongoose, CRUD de `Account` y `Site`. Sin CORS todavía. Sin módulos de snapshots/jobs/documentos.
+- `api/`: NestJS + Mongoose, CRUD de `Account` y `Site`, CORS para `web/` (`WEB_ORIGIN`), errores de Mongo mapeados a 400/409, Swagger en `/docs`. Sin módulos de snapshots/jobs/documentos.
 - `web/`: Next.js 16 (App Router, TypeScript, Tailwind), puerto 3001. Sigue un mockup de Figma Make (single-tenant).
+- Integración (2026-11-23): `web/` consume la API con `openapi-fetch` y tipos generados por `openapi-typescript`. Si cambia un DTO: levantar la API y correr `npm run api:generate` en `web/` (no editar `lib/api/schema.d.ts` a mano). Desde el login, `accountId` sale de la sesión.
+- Login (2026-11-23): Auth0 Universal Login. `web/` usa `@auth0/nextjs-auth0` (`proxy.ts`, `/login`); `api/` valida el access token (guard global en `src/auth`) y crea la `Account` en el primer ingreso. Cada cuenta ve solo sus sitios. `Site.url` sigue siendo único global (pendiente decidir si pasa a único por cuenta).
 
-### Decisiones del frontend (2026-10-05)
-- Esta entrega: front solo para **Site**, con estado en memoria (Context), sin conectar a la API.
-- Diferido para después: UI de Accounts (listado/alta/detalle, API Key + regenerar), selector de `accountId` en el form de Site, ítem "Cuentas" en el sidebar, y qué pasa al borrar una Account con Sites. El mockup muestra la API Key por sitio, pero el backend la modela por cuenta: resolverlo cuando se haga Accounts.
+### Decisiones del frontend (2026-10-05, actualizado 2026-11-23)
+- El front cubre solo **Site**; el estado vive en un Context que se carga desde la API.
+- Diferido para después: UI de Accounts (listado/alta/detalle, API Key + regenerar), ítem "Cuentas" en el sidebar, y qué pasa al borrar una Account con Sites. El mockup muestra la API Key por sitio, pero el backend la modela por cuenta: resolverlo cuando se haga Accounts.
 - También diferido: vista de snapshots/documentos del mockup y los estados "Crawling"/"Error" (necesitan el módulo de jobs). Por ahora el badge es Activo/Inactivo (`Site.active`).

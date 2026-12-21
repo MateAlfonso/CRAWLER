@@ -1,55 +1,36 @@
+import { Controller, Get, Post } from '@nestjs/common';
 import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
-  Post,
-} from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
+import { CurrentAccount } from '../auth/current-account.decorator.js';
 import { AccountsService } from './accounts.service.js';
-import { CreateAccountDto } from './dto/create-account.dto.js';
-import { UpdateAccountDto } from './dto/update-account.dto.js';
+import { AccountResponseDto } from './dto/account-response.dto.js';
+import type { AccountDocument } from './schemas/account.schema.js';
 
+// Las cuentas se crean solas en el primer login; cada una accede solo a sí misma.
 @ApiTags('accounts')
+@ApiBearerAuth()
+@ApiUnauthorizedResponse({ description: 'Sin sesión' })
 @Controller('accounts')
 export class AccountsController {
   constructor(private readonly accountsService: AccountsService) {}
 
-  @Post()
-  @ApiOperation({ summary: 'Crear una cuenta (alta)' })
-  create(@Body() dto: CreateAccountDto) {
-    return this.accountsService.create(dto);
+  @Get('me')
+  @ApiOperation({ summary: 'Obtener la cuenta logueada' })
+  @ApiOkResponse({ type: AccountResponseDto })
+  findMe(@CurrentAccount() account: AccountDocument) {
+    return account;
   }
 
-  @Get()
-  @ApiOperation({ summary: 'Listar cuentas' })
-  findAll() {
-    return this.accountsService.findAll();
-  }
-
-  @Get(':id')
-  @ApiOperation({ summary: 'Obtener una cuenta por id' })
-  findOne(@Param('id') id: string) {
-    return this.accountsService.findOne(id);
-  }
-
-  @Patch(':id')
-  @ApiOperation({ summary: 'Modificar una cuenta' })
-  update(@Param('id') id: string, @Body() dto: UpdateAccountDto) {
-    return this.accountsService.update(id, dto);
-  }
-
-  @Delete(':id')
-  @ApiOperation({ summary: 'Eliminar una cuenta (baja)' })
-  remove(@Param('id') id: string) {
-    return this.accountsService.remove(id);
-  }
-
-  @Post(':id/regenerate-api-key')
-  @ApiOperation({ summary: 'Regenerar el API Key de una cuenta' })
-  regenerateApiKey(@Param('id') id: string) {
-    return this.accountsService.regenerateApiKey(id);
+  @Post('me/regenerate-api-key')
+  @ApiOperation({ summary: 'Regenerar el API Key de la cuenta logueada' })
+  @ApiCreatedResponse({ type: AccountResponseDto })
+  regenerateApiKey(@CurrentAccount() account: AccountDocument) {
+    return this.accountsService.regenerateApiKey(account._id);
   }
 }

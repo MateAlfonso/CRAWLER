@@ -1,23 +1,10 @@
-// Modelado 1:1 con el schema de api/src/sites (Mongoose).
+import type { components } from "./api/schema";
 
-export interface Site {
-  _id: string;
-  name: string;
-  url: string;
-  depth: number;
-  frequency: number;
-  extractionScript: string;
-  pageResolverScript?: string;
-  active: boolean;
-  accountId: string; // ref a Account en el backend; sin UI de Accounts por ahora
-  createdAt: string;
-  updatedAt: string;
-}
-
-// Ver api/src/sites/dto/create-site.dto.ts: todos estos campos son requeridos
-// salvo pageResolverScript.
-export type CreateSiteInput = Omit<Site, "_id" | "createdAt" | "updatedAt">;
-export type UpdateSiteInput = Partial<CreateSiteInput>;
+// Alias de los tipos generados desde el OpenAPI de la API. Si cambia un DTO,
+// correr `npm run api:generate` y TypeScript marca lo que haya que ajustar.
+export type Site = components["schemas"]["SiteResponseDto"];
+export type CreateSiteInput = components["schemas"]["CreateSiteDto"];
+export type UpdateSiteInput = components["schemas"]["UpdateSiteDto"];
 
 // Opciones legibles para el <select> de frecuencia (mockup: "Cada 6 horas"),
 // mapeadas al `frequency: number` que espera el backend (en horas).
