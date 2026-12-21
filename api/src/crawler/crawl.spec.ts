@@ -23,7 +23,7 @@ describe('crawl', () => {
 
   beforeAll(async () => {
     server = createServer((req, res) => {
-      const body = PAGES[req.url ?? ''];
+      const body = PAGES[req.url?.split('?')[0] ?? ''];
       res.writeHead(body ? 200 : 404, { 'content-type': 'text/html' }).end(body);
     });
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -46,6 +46,19 @@ describe('crawl', () => {
     const { errors } = await crawl({ url, depth: 3, extractionScript: EXTRACT });
     expect(errors).toEqual([{ url: `${url}rota`, message: 'La página respondió 404' }]);
   });
+
+  it('corta en el tope de páginas y lo informa', async () => {
+    const pageResolverScript = `function pageResolver() {
+      return Array.from({ length: 300 }, (_, i) => '/page1?n=' + i);
+    }`;
+    const progress: number[] = [];
+    const result = await crawl(
+      { url, depth: 2, extractionScript: EXTRACT, pageResolverScript },
+      async ({ pagesVisited }) => progress.push(pagesVisited),
+    );
+    expect(result).toMatchObject({ pagesVisited: 200, limitReached: true });
+    expect(progress).toEqual(Array.from({ length: 200 }, (_, i) => i));
+  }, 60_000);
 
   it('falla si no se puede leer la home', async () => {
     await expect(crawl({ url: `${url}rota`, depth: 1, extractionScript: EXTRACT })).rejects.toThrow('404');

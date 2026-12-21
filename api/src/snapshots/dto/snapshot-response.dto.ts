@@ -31,6 +31,9 @@ export class SnapshotResponseDto {
   @ApiProperty()
   documentCount: number;
 
+  @ApiProperty({ description: 'Se cortó por el tope de páginas o de tiempo' })
+  limitReached: boolean;
+
   @ApiProperty({ required: false })
   error?: string;
 

@@ -27,6 +27,7 @@ export default function SnapshotsPage({ params }: PageProps<"/sites/[id]/snapsho
   );
   const { data: snapshots, error, reload } = useLoad(load, 3000);
 
+  const running = snapshots?.some(snapshot => snapshot.status === "running") ?? false;
   const [notice, setNotice] = useState<string | null>(null);
 
   async function handleRun() {
@@ -49,12 +50,12 @@ export default function SnapshotsPage({ params }: PageProps<"/sites/[id]/snapsho
         <button
           type="button"
           onClick={handleRun}
-          disabled={!site?.active}
+          disabled={!site?.active || running}
           title={site?.active ? undefined : "El sitio está inactivo"}
           className="flex shrink-0 items-center gap-1.5 rounded-full bg-green-300 px-4 py-2 text-sm font-semibold text-green-950 hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Play className="size-4" />
-          Crawlear ahora
+          {running ? "Crawleando…" : "Crawlear ahora"}
         </button>
       </PageHeader>
 
@@ -101,6 +102,11 @@ function SnapshotRow({ snapshot }: { snapshot: Snapshot }) {
         <p className="mt-0.5 text-xs text-gray-500">
           {snapshot.pagesVisited} páginas · {snapshot.documentCount} documentos
         </p>
+        {snapshot.limitReached && (
+          <p className="mt-1 text-xs text-yellow-700">
+            Se llegó al tope por corrida (200 páginas o 10 minutos): el sitio tiene más páginas.
+          </p>
+        )}
         {snapshot.error && (
           <p className="mt-1 text-xs break-words text-red-600">{snapshot.error}</p>
         )}

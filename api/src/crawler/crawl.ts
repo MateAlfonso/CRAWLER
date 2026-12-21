@@ -3,7 +3,7 @@ import { runExtract, runPageResolver, type Page } from './sandbox.js';
 const MAX_PAGES = 200;
 const MAX_BODY_BYTES = 5 * 1024 * 1024;
 const PAGE_TIMEOUT_MS = 10_000;
-export const MAX_RUN_MS = 10 * 60_000;
+const MAX_RUN_MS = 10 * 60_000;
 
 export type CrawlConfig = {
   url: string;
@@ -16,13 +16,18 @@ export type CrawlResult = {
   pagesVisited: number;
   documents: { url: string; data: Record<string, unknown> }[];
   errors: { url: string; message: string }[];
+  // Quedaron páginas sin visitar por el tope de páginas o de tiempo.
+  limitReached: boolean;
 };
 
 // Recorre el sitio por niveles (BFS): el nivel 1 es la home, el 2 las páginas
 // linkeadas desde la home, etc. Así cada página se visita en su nivel más bajo
 // y `depth` corta donde corresponde.
-export async function crawl(site: CrawlConfig): Promise<CrawlResult> {
-  const result: CrawlResult = { pagesVisited: 0, documents: [], errors: [] };
+export async function crawl(
+  site: CrawlConfig,
+  onProgress?: (result: CrawlResult) => Promise<unknown>,
+): Promise<CrawlResult> {
+  const result: CrawlResult = { pagesVisited: 0, documents: [], errors: [], limitReached: false };
   const deadline = Date.now() + MAX_RUN_MS;
   const seen = new Set([normalize(site.url)]);
   let host: string | undefined;
@@ -32,7 +37,11 @@ export async function crawl(site: CrawlConfig): Promise<CrawlResult> {
     const nextLevel: string[] = [];
 
     for (const url of level) {
-      if (result.pagesVisited >= MAX_PAGES || Date.now() > deadline) return result;
+      if (result.pagesVisited >= MAX_PAGES || Date.now() > deadline) {
+        result.limitReached = true;
+        return result;
+      }
+      await onProgress?.(result);
 
       try {
         const page = await fetchPage(url);

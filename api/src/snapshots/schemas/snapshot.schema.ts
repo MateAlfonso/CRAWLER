@@ -24,6 +24,14 @@ export class Snapshot {
   @Prop({ type: Date })
   finishedAt?: Date;
 
+  // Última señal de vida de una corrida en curso.
+  @Prop({ type: Date })
+  lastActivityAt?: Date;
+
+  // La corrida se cortó por el tope de páginas o de tiempo.
+  @Prop({ default: false })
+  limitReached: boolean;
+
   @Prop({ default: 0 })
   pagesVisited: number;
 

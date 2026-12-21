@@ -7,9 +7,11 @@ import {
   CrawledDocumentDocument,
 } from '../snapshots/schemas/crawled-document.schema.js';
 import { Snapshot, SnapshotDocument } from '../snapshots/schemas/snapshot.schema.js';
-import { crawl, errorMessage, MAX_RUN_MS } from './crawl.js';
+import { crawl, errorMessage } from './crawl.js';
 
 const HOUR_MS = 60 * 60 * 1000;
+// Una corrida viva avisa en cada página, y ninguna página tarda tanto.
+const STALE_MS = 60_000;
 
 @Injectable()
 export class CrawlerService {
@@ -48,10 +50,21 @@ export class CrawlerService {
       siteId: site._id,
       accountId: site.accountId,
       startedAt: new Date(),
+      lastActivityAt: new Date(),
     });
 
     try {
-      const { pagesVisited, documents, errors } = await crawl(site);
+      const { pagesVisited, documents, errors, limitReached } = await crawl(site, progress =>
+        // Para que la web muestre el avance y se note si el proceso se cayó.
+        this.snapshotModel.updateOne(
+          { _id: snapshot._id },
+          {
+            pagesVisited: progress.pagesVisited,
+            documentCount: progress.documents.length,
+            lastActivityAt: new Date(),
+          },
+        ),
+      );
       await this.documentModel.insertMany(
         documents.map(document => ({
           ...document,
@@ -65,6 +78,7 @@ export class CrawlerService {
         pagesVisited,
         documentCount: documents.length,
         pageErrors: errors,
+        limitReached,
       });
     } catch (error) {
       snapshot.set({ status: 'failed', error: errorMessage(error) });
@@ -83,8 +97,8 @@ export class CrawlerService {
   private async failStaleSnapshots() {
     await this.snapshotModel
       .updateMany(
-        { status: 'running', startedAt: { $lt: new Date(Date.now() - 2 * MAX_RUN_MS) } },
-        { status: 'failed', error: 'La corrida se interrumpió', finishedAt: new Date() },
+        { status: 'running', lastActivityAt: { $not: { $gt: new Date(Date.now() - STALE_MS) } } },
+        { status: 'failed', error: 'La corrida se interrumpió: el crawler se reinició', finishedAt: new Date() },
       )
       .exec();
   }

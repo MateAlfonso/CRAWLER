@@ -241,6 +241,8 @@ export interface components {
             finishedAt?: string;
             pagesVisited: number;
             documentCount: number;
+            /** @description Se cortó por el tope de páginas o de tiempo */
+            limitReached: boolean;
             error?: string;
             pageErrors: components["schemas"]["PageErrorDto"][];
         };
