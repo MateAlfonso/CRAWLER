@@ -35,7 +35,7 @@ Solo hace falta si no se cuenta con un `.env` ya completo.
 
 1. Iniciar sesión (con Google o email). La cuenta se crea en el primer ingreso.
 2. **Nuevo Crawler**: registrar un sitio, por ejemplo `https://books.toscrape.com` con 2 niveles. Los scripts por defecto funcionan.
-3. **Ver fotos**: a los pocos segundos aparece la primera corrida. **Ver documentos** muestra lo extraído. **Crawlear ahora** pide otra sin esperar la frecuencia.
+3. **Snapshots**: a los pocos segundos aparece la primera corrida. **Ver documentos** muestra lo extraído. **Crawlear ahora** pide otra sin esperar la frecuencia.
 4. **API Key**: copiar la clave y buscar:
 
 ```bash
