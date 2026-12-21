@@ -1,0 +1,10 @@
+# Solo local: `docker compose up` lo suma automáticamente. Coolify no lo usa.
+services:
+  mongo:
+    ports: ["127.0.0.1:27017:27017"]
+  api:
+    ports: ["127.0.0.1:3000:3000"]
+  search:
+    ports: ["127.0.0.1:3002:3002"]
+  web:
+    ports: ["127.0.0.1:3001:3001"]

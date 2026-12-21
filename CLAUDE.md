@@ -96,24 +96,11 @@ Tres componentes principales + base de datos compartida:
 - **MongoDB** con el operador `$text` para búsquedas full-text optimizadas.
 - **Auth0** (u otra plataforma SSO) para el login administrativo, con soporte de login vía Google.
 
-## Decisiones de diseño abiertas (a definir por Mateo)
+## Estado del proyecto (2026-12-21)
 
-Estas son cosas que el enunciado deja abiertas y que conviene que decida y justifique él:
-- Cómo separar exactamente los microservicios (¿uno por componente del diagrama? ¿más granular?) y cómo se comunican entre sí.
-- Stack tecnológico concreto (lenguaje/framework por servicio, DB, mensajería si aplica).
-- Cómo ejecutar de forma segura el JS arbitrario de `extract`/`pageResolver` (sandboxing).
-- Cómo programar/disparar los jobs según la frecuencia (cron, colas, worker dedicado).
-- Modelo de datos para sitios, snapshots, documentos y cuentas/API Keys.
-- Alcance real de la integración SSO (Auth0 completo vs. mock/simplificación para el TP).
+Funcionalidad completa. Arquitectura, decisiones, limitaciones y deploy: ver `README.md`.
 
-## Estado del proyecto
-
-- `api/`: NestJS + Mongoose, CRUD de `Account` y `Site`, CORS para `web/` (`WEB_ORIGIN`), errores de Mongo mapeados a 400/409, Swagger en `/docs`. Sin módulos de snapshots/jobs/documentos.
-- `web/`: Next.js 16 (App Router, TypeScript, Tailwind), puerto 3001. Sigue un mockup de Figma Make (single-tenant).
-- Integración (2026-11-23): `web/` consume la API con `openapi-fetch` y tipos generados por `openapi-typescript`. Si cambia un DTO: levantar la API y correr `npm run api:generate` en `web/` (no editar `lib/api/schema.d.ts` a mano). Desde el login, `accountId` sale de la sesión.
-- Login (2026-11-23): Auth0 Universal Login. `web/` usa `@auth0/nextjs-auth0` (`proxy.ts`, `/login`); `api/` valida el access token (guard global en `src/auth`) y crea la `Account` en el primer ingreso. Cada cuenta ve solo sus sitios. `Site.url` sigue siendo único global (pendiente decidir si pasa a único por cuenta).
-
-### Decisiones del frontend (2026-10-05, actualizado 2026-11-23)
-- El front cubre solo **Site**; el estado vive en un Context que se carga desde la API.
-- Diferido para después: UI de Accounts (listado/alta/detalle, API Key + regenerar), ítem "Cuentas" en el sidebar, y qué pasa al borrar una Account con Sites. El mockup muestra la API Key por sitio, pero el backend la modela por cuenta: resolverlo cuando se haga Accounts.
-- También diferido: vista de snapshots/documentos del mockup y los estados "Crawling"/"Error" (necesitan el módulo de jobs). Por ahora el badge es Activo/Inactivo (`Site.active`).
+- `api/`: un proyecto NestJS + Mongoose con tres puntos de entrada: `src/main.ts` (api), `src/crawler/main.ts` y `src/search/main.ts`. `isolated-vm` necesita `node --no-node-snapshot`.
+- `web/`: Next.js 16, puerto 3001. Habla con la API por `/api` (rewrite en `next.config.ts`). Tipos generados: si cambia un DTO, levantar la API y correr `npm run api:generate` (no editar `lib/api/schema.d.ts` a mano).
+- El API Key es por cuenta. `Site.url` es única por cuenta.
+- Para esta entrega Mateo pidió explícitamente que Claude implementara lo que faltaba, lo más simple posible y explicando las decisiones para poder defenderlas.

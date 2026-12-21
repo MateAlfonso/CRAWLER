@@ -1,0 +1,66 @@
+# Lo usan Coolify y el entorno local. No publica puertos: en Coolify los dominios
+# se asignan desde el panel y en local los publica docker-compose.override.yml.
+
+x-backend: &backend
+  build: ./api
+  restart: unless-stopped
+  init: true
+  depends_on:
+    mongo:
+      condition: service_healthy
+
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  # API de administración (sitios, fotos, cuenta).
+  api:
+    <<: *backend
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/search-service
+      AUTH0_DOMAIN: ${AUTH0_DOMAIN:?}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:?}
+    expose: ["3000"]
+
+  # Job que visita los sitios según su frecuencia.
+  crawler:
+    <<: *backend
+    command: ["node", "--no-node-snapshot", "dist/crawler/main"]
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/search-service
+
+  # GET /search, para integrar desde otras aplicaciones.
+  search:
+    <<: *backend
+    command: ["node", "dist/search/main"]
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/search-service
+    expose: ["3002"]
+
+  # Aplicación de administración.
+  web:
+    build: ./web
+    restart: unless-stopped
+    init: true
+    depends_on: [api]
+    environment:
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3001}
+      SEARCH_URL: ${SEARCH_URL:-http://localhost:3002}
+      AUTH0_DOMAIN: ${AUTH0_DOMAIN:?}
+      AUTH0_CLIENT_ID: ${AUTH0_CLIENT_ID:?}
+      AUTH0_CLIENT_SECRET: ${AUTH0_CLIENT_SECRET:?}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:?}
+      AUTH0_SECRET: ${AUTH0_SECRET:?}
+    expose: ["3001"]
+
+volumes:
+  mongo-data:
