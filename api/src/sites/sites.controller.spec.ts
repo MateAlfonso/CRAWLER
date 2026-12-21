@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/mongoose';
 import { SitesController } from './sites.controller.js';
 import { SitesService } from './sites.service.js';
+import { SnapshotsService } from '../snapshots/snapshots.service.js';
 import { Site } from './schemas/site.schemas.js';
 
 
@@ -15,7 +16,8 @@ describe('SitesController', () => {
         {
           provide: getModelToken(Site.name),
           useValue: {},
-        }
+        },
+        { provide: SnapshotsService, useValue: {} },
       ],
     }).compile();
 

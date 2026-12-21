@@ -16,17 +16,17 @@ export class CreateSiteDto {
     @Min(1)
     depth: number;
 
-    @ApiProperty({ example: 7 })
+    @ApiProperty({ example: 24, description: 'Cada cuántas horas se re-visita' })
     @IsInt()
     @Min(1)
     frequency: number;
 
-    @ApiProperty({ example: 'function extractData() { /* ... */ }' })
+    @ApiProperty({ example: "function extract(request, response) { const $ = cheerio.load(response.body); return [{ name: $('title').text(), url: request.url }]; }" })
     @IsString()
     @IsNotEmpty()
     extractionScript: string;
 
-    @ApiProperty({ example: 'function resolvePage() { /* ... */ }', required: false })
+    @ApiProperty({ example: "function pageResolver(request, response) { const $ = cheerio.load(response.body); return $('a[href]').map(function () { return this.href; }).get(); }", required: false })
     @IsString()
     @IsOptional()
     pageResolverScript?: string;

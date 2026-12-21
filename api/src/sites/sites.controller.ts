@@ -63,6 +63,15 @@ export class SitesController {
     return this.sitesService.update(account._id, id, updateSiteDto);
   }
 
+  @Post(':id/run')
+  @ApiOperation({ summary: 'Crawlear el sitio cuanto antes, sin esperar la frecuencia' })
+  @ApiCreatedResponse({ type: SiteResponseDto })
+  @ApiBadRequestResponse({ description: 'Id inválido' })
+  @ApiNotFoundResponse({ description: 'El sitio no existe o está inactivo' })
+  run(@CurrentAccount() account: AccountDocument, @Param('id') id: string) {
+    return this.sitesService.runNow(account._id, id);
+  }
+
   @Delete(':id')
   @ApiOperation({ summary: 'Eliminar un sitio (baja)' })
   @ApiOkResponse({ type: SiteResponseDto })

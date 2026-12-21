@@ -30,6 +30,9 @@ export class SiteResponseDto {
   @ApiProperty({ example: '64b8f0c2e4b0f1a2c3d4e5f6' })
   accountId: string;
 
+  @ApiProperty({ type: String, format: 'date-time', required: false })
+  nextRunAt?: string;
+
   @ApiProperty({ type: String, format: 'date-time' })
   createdAt: string;
 

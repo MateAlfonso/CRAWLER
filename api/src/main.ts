@@ -18,10 +18,6 @@ async function bootstrap() {
     new MongoExceptionFilter(app.get(HttpAdapterHost).httpAdapter),
   );
 
-  // El navegador bloquea las llamadas del front (otro puerto = otro origen)
-  // salvo que la API lo autorice.
-  app.enableCors({ origin: process.env.WEB_ORIGIN ?? 'http://localhost:3001' });
-
   const config = new DocumentBuilder()
     .setTitle('Search Service API')
     .setDescription('API de administración de cuentas y sitios a crawlear')
