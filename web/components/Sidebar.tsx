@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bird, House, LogOut, Plus } from "lucide-react";
+import { Bird, House, KeyRound, LogOut, Plus } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/sites", label: "Inicio", icon: House },
   { href: "/sites/new", label: "Nuevo Crawler", icon: Plus },
+  { href: "/account", label: "API Key", icon: KeyRound },
 ];
 
 type SidebarProps = {

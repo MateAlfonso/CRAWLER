@@ -10,11 +10,13 @@ export async function proxy(request: NextRequest) {
 
   // Solo decide qué pantalla mostrar; los datos los protege la API.
   const session = await auth0.getSession(request);
-  if (!session) return NextResponse.redirect(new URL("/login", request.url));
+  // APP_BASE_URL y no request.url: detrás de un reverse proxy, request.url tiene
+  // la dirección interna del contenedor.
+  if (!session) return NextResponse.redirect(new URL("/login", process.env.APP_BASE_URL));
 
   return response;
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)"],
+  matcher: ["/((?!api/|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)"],
 };

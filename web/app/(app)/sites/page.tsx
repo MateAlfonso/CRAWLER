@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Pencil, Plus, Trash } from "lucide-react";
+import { Images, Pencil, Plus, Trash } from "lucide-react";
 import { useSites } from "@/lib/sites-context";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { LoadError, LoadingMessage } from "@/components/LoadState";
@@ -112,6 +112,13 @@ function SiteRow({ site, onDelete }: { site: Site; onDelete: () => void }) {
       </div>
 
       <div className="flex items-center gap-2">
+        <Link
+          href={`/sites/${site._id}/snapshots`}
+          className="flex h-8 items-center gap-1.5 rounded-full bg-green-50 px-3 text-xs font-medium text-green-700 hover:bg-green-100"
+        >
+          <Images className="size-3.5" />
+          Ver fotos
+        </Link>
         <Link
           href={`/sites/${site._id}`}
           aria-label={`Editar ${site.name}`}

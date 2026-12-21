@@ -6,7 +6,8 @@ import type { paths } from "./schema";
 // `paths` sale del OpenAPI de la API (npm run api:generate): las rutas,
 // parámetros y bodies quedan chequeados por TypeScript.
 export const api = createClient<paths>({
-  baseUrl: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000",
+  // Mismo origen: Next lo reenvía a la API (ver rewrites en next.config.ts).
+  baseUrl: "/api",
 });
 
 api.use({

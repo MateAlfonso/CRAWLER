@@ -91,6 +91,57 @@ export interface paths {
         patch: operations["SitesController_update"];
         trace?: never;
     };
+    "/sites/{id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crawlear el sitio cuanto antes, sin esperar la frecuencia */
+        post: operations["SitesController_run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sites/{id}/snapshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar las fotos de un sitio, de la más nueva a la más vieja */
+        get: operations["SnapshotsController_findBySite"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/snapshots/{id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar los documentos extraídos en una foto */
+        get: operations["SnapshotsController_findDocuments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -114,11 +165,14 @@ export interface components {
             url: string;
             /** @example 3 */
             depth: number;
-            /** @example 7 */
+            /**
+             * @description Cada cuántas horas se re-visita
+             * @example 24
+             */
             frequency: number;
-            /** @example function extractData() { /* ... *\/ } */
+            /** @example function extract(request, response) { const $ = cheerio.load(response.body); return [{ name: $('title').text(), url: request.url }]; } */
             extractionScript: string;
-            /** @example function resolvePage() { /* ... *\/ } */
+            /** @example function pageResolver(request, response) { const $ = cheerio.load(response.body); return $('a[href]').map(function () { return this.href; }).get(); } */
             pageResolverScript?: string;
             /** @example true */
             active: boolean;
@@ -144,6 +198,8 @@ export interface components {
             /** @example 64b8f0c2e4b0f1a2c3d4e5f6 */
             accountId: string;
             /** Format: date-time */
+            nextRunAt?: string;
+            /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
@@ -158,14 +214,42 @@ export interface components {
             url?: string;
             /** @example 3 */
             depth?: number;
-            /** @example 7 */
+            /**
+             * @description Cada cuántas horas se re-visita
+             * @example 24
+             */
             frequency?: number;
-            /** @example function extractData() { /* ... *\/ } */
+            /** @example function extract(request, response) { const $ = cheerio.load(response.body); return [{ name: $('title').text(), url: request.url }]; } */
             extractionScript?: string;
-            /** @example function resolvePage() { /* ... *\/ } */
+            /** @example function pageResolver(request, response) { const $ = cheerio.load(response.body); return $('a[href]').map(function () { return this.href; }).get(); } */
             pageResolverScript?: string;
             /** @example true */
             active?: boolean;
+        };
+        PageErrorDto: {
+            url: string;
+            message: string;
+        };
+        SnapshotResponseDto: {
+            _id: string;
+            siteId: string;
+            /** @enum {string} */
+            status: "running" | "done" | "failed";
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            pagesVisited: number;
+            documentCount: number;
+            error?: string;
+            pageErrors: components["schemas"]["PageErrorDto"][];
+        };
+        CrawledDocumentResponseDto: {
+            _id: string;
+            url: string;
+            data: {
+                [key: string]: unknown;
+            };
         };
     };
     responses: never;
@@ -447,6 +531,118 @@ export interface operations {
             };
             /** @description La URL ya está registrada */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SitesController_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteResponseDto"];
+                };
+            };
+            /** @description Id inválido */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El sitio no existe o está inactivo */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SnapshotsController_findBySite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotResponseDto"][];
+                };
+            };
+            /** @description Id inválido */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SnapshotsController_findDocuments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrawledDocumentResponseDto"][];
+                };
+            };
+            /** @description Id inválido */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin sesión */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -5,6 +5,9 @@ import type { components } from "./api/schema";
 export type Site = components["schemas"]["SiteResponseDto"];
 export type CreateSiteInput = components["schemas"]["CreateSiteDto"];
 export type UpdateSiteInput = components["schemas"]["UpdateSiteDto"];
+export type Snapshot = components["schemas"]["SnapshotResponseDto"];
+export type CrawledDocument = components["schemas"]["CrawledDocumentResponseDto"];
+export type Account = components["schemas"]["AccountResponseDto"];
 
 // Opciones legibles para el <select> de frecuencia (mockup: "Cada 6 horas"),
 // mapeadas al `frequency: number` que espera el backend (en horas).

@@ -7,27 +7,26 @@ import { FREQUENCY_OPTIONS, type CreateSiteInput } from "@/lib/types";
 import { useState } from "react";
 
 const DEFAULT_EXTRACTION_SCRIPT = `function extract(request, response) {
-  let $ = ...
+  const $ = cheerio.load(response.body);
   return [{
     name: $('title').text(),
     url: request.url,
-    description: $('meta[name="description"]').attr('content') || $('p').text()
+    description: $('meta[property="og:description"]').attr('content') ||
+                 $('meta[name="description"]').attr('content') ||
+                 $('p').text()
   }];
 }`;
 
-const DEFAULT_PAGE_RESOLVER_SCRIPT = `function pageResolver(request, response) {
-  const $ = response.body;
+const PAGE_RESOLVER_PLACEHOLDER = `// Vacío: se siguen todos los <a href> del mismo sitio.
+// Ejemplo:
+function pageResolver(request, response) {
+  const $ = cheerio.load(response.body);
   const links = [];
-
-  $('a[href]').each(function () {
-    const href = $(this).attr('href');
-    if (href && href.startsWith('/')) {
-      links.push(request.baseUrl + href);
-    }
+  $('nav a').each(function () {
+    links.push(this.href);
   });
-
   return links;
-}`
+}`;
 
 export const DEFAULT_SITE_VALUES: CreateSiteInput = {
   name: "",
@@ -36,7 +35,7 @@ export const DEFAULT_SITE_VALUES: CreateSiteInput = {
   frequency: 24,
   active: true,
   extractionScript: DEFAULT_EXTRACTION_SCRIPT,
-  pageResolverScript: DEFAULT_PAGE_RESOLVER_SCRIPT,
+  pageResolverScript: "",
 };
 
 type SiteFormErrors = Partial<Record<keyof CreateSiteInput, string>>;
@@ -162,7 +161,8 @@ export function SiteForm({ title, submitLabel, initialValues, takenUrls, onSubmi
 
         <Card title="Scripts de extracción">
           <p className="-mt-2 text-xs text-gray-500">
-            Se ejecutan sobre cada página crawleada.
+            Se ejecutan sobre cada página crawleada. Disponibles: <code>request.url</code>,{" "}
+            <code>response.body</code> (HTML) y <code>cheerio</code>.
           </p>
           <CodeEditorField
             label="Document Extractor"
@@ -175,6 +175,7 @@ export function SiteForm({ title, submitLabel, initialValues, takenUrls, onSubmi
           <CodeEditorField
             label="Page Resolver"
             filename="resolver.js"
+            placeholder={PAGE_RESOLVER_PLACEHOLDER}
             value={values.pageResolverScript ?? ""}
             onChange={value => setField("pageResolverScript", value)}
             error={errors.pageResolverScript}

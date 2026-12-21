@@ -2,6 +2,7 @@ type CodeEditorFieldProps = {
   label: string;
   filename: string;
   required?: boolean;
+  placeholder?: string;
   value: string;
   onChange: (value: string) => void;
   error?: string;
@@ -11,6 +12,7 @@ export function CodeEditorField({
   label,
   filename,
   required = false,
+  placeholder,
   value,
   onChange,
   error,
@@ -40,9 +42,10 @@ export function CodeEditorField({
           value={value}
           onChange={event => onChange(event.target.value)}
           aria-label={label}
+          placeholder={placeholder}
           spellCheck={false}
           rows={12}
-          className="block w-full resize-y bg-transparent p-4 font-mono text-xs leading-relaxed text-gray-100 outline-none"
+          className="block w-full resize-y bg-transparent p-4 font-mono text-xs leading-relaxed text-gray-100 outline-none placeholder:text-gray-500"
         />
       </div>
 
