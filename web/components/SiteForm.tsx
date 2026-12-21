@@ -9,7 +9,7 @@ import { useState } from "react";
 const DEFAULT_EXTRACTION_SCRIPT = `function extract(request, response) {
   const $ = cheerio.load(response.body);
   return [{
-    name: $('title').text(),
+    name: $('title').text().trim(),
     url: request.url,
     description: $('meta[property="og:description"]').attr('content') ||
                  $('meta[name="description"]').attr('content') ||
