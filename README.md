@@ -42,7 +42,7 @@ Solo hace falta si no se cuenta con un `.env` ya completo.
 curl "http://localhost:3002/search?q=palabra1+palabra2" -H "Authorization: <API Key>"
 ```
 
-Devuelve los documentos que contienen **todas** las palabras, tomando la última foto completa de cada sitio (hasta 100, por relevancia). Responde 401 si la clave no es válida y 400 si falta `q`.
+Devuelve los documentos que contienen **todas** las palabras, tomando el último snapshot completo de cada sitio (hasta 100, por relevancia). Responde 401 si la clave no es válida y 400 si falta `q`.
 
 ### Scripts de un sitio
 
@@ -75,8 +75,8 @@ app externa ─────────────────→ search (NestJ
 | Servicio | Responsabilidad |
 |---|---|
 | `web` | Aplicación de administración y login |
-| `api` | Sitios, fotos, documentos y cuenta. Requiere el token de Auth0 |
-| `crawler` | Visita los sitios según su frecuencia y guarda las fotos. No expone HTTP |
+| `api` | Sitios, snapshots, documentos y cuenta. Requiere el token de Auth0 |
+| `crawler` | Visita los sitios según su frecuencia y guarda los snapshots. No expone HTTP |
 | `search` | `GET /search`, autorizado con el API Key |
 
 `api`, `crawler` y `search` son procesos independientes que comparten código (`api/`) e imagen.
@@ -88,13 +88,13 @@ app externa ─────────────────→ search (NestJ
 - **Recorrido por niveles (BFS)**: el nivel 1 es la home. No repite URLs ni sale del host del sitio.
 - **Scripts aislados**: son código arbitrario del usuario, así que corren en un isolate de V8 propio (`isolated-vm`), sin acceso a Node, red ni archivos, con límite de 128 MB y 5 segundos.
 - **Índice `$text` comodín**: los campos de cada documento los define el script, por lo que se indexan todos.
-- **Foto anterior como respaldo**: si una corrida falla, la búsqueda sigue usando la última completa.
+- **Snapshot anterior como respaldo**: si una corrida falla, la búsqueda sigue usando el último completo.
 
 ### Limitaciones
 
 - No ejecuta el JavaScript de las páginas: un sitio que se arma en el navegador se ve vacío.
 - Por corrida, hasta 200 páginas o 10 minutos. Cada proceso crawlea un sitio a la vez.
-- No respeta `robots.txt` ni reintenta páginas caídas (quedan listadas en la foto).
+- No respeta `robots.txt` ni reintenta páginas caídas (quedan listadas en el snapshot).
 - No bloquea direcciones de redes internas: cualquier usuario logueado puede registrar una URL que solo el servidor alcance. En producción habría que filtrarlas.
 
 ## Desarrollo y tests

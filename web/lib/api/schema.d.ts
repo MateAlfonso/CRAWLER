@@ -115,7 +115,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Listar las fotos de un sitio, de la más nueva a la más vieja */
+        /** Listar los snapshots de un sitio, del más nuevo al más viejo */
         get: operations["SnapshotsController_findBySite"];
         put?: never;
         post?: never;
@@ -132,7 +132,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Listar los documentos extraídos en una foto */
+        /** Listar los documentos extraídos en un snapshot */
         get: operations["SnapshotsController_findDocuments"];
         put?: never;
         post?: never;

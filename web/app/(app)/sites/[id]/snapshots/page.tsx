@@ -41,7 +41,7 @@ export default function SnapshotsPage({ params }: PageProps<"/sites/[id]/snapsho
   return (
     <div className="min-h-full bg-white">
       <PageHeader
-        title={`Fotos — ${site?.name ?? "sitio"}`}
+        title={`Snapshots — ${site?.name ?? "sitio"}`}
         subtitle={site?.url ?? "Resultado de cada corrida del crawler."}
         backHref="/sites"
         backLabel="Volver al Dashboard"
@@ -67,10 +67,10 @@ export default function SnapshotsPage({ params }: PageProps<"/sites/[id]/snapsho
       {error ? (
         <LoadError message={error} onRetry={reload} />
       ) : !snapshots ? (
-        <LoadingMessage>Cargando fotos…</LoadingMessage>
+        <LoadingMessage>Cargando snapshots…</LoadingMessage>
       ) : snapshots.length === 0 ? (
         <p className="py-24 text-center text-sm text-gray-500">
-          Todavía no hay fotos. El crawler visita los sitios activos nuevos en unos segundos.
+          Todavía no hay snapshots. El crawler visita los sitios activos nuevos en unos segundos.
         </p>
       ) : (
         <ul className="divide-y divide-gray-200">

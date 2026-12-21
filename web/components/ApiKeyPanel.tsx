@@ -64,7 +64,7 @@ export function ApiKeyPanel({ searchUrl }: { searchUrl: string }) {
       <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
         <h2 className="text-sm font-medium text-gray-800">Cómo buscar</h2>
         <p className="mt-1 text-sm text-gray-500">
-          Devuelve los documentos que contienen todas las palabras, en la última foto de cada sitio.
+          Devuelve los documentos que contienen todas las palabras, en el último snapshot de cada sitio.
         </p>
         <pre className="mt-3 overflow-x-auto rounded-lg bg-gray-900 p-4 text-xs text-gray-100">
           {`curl "${searchUrl}/search?q=palabra1+palabra2" \\\n  -H "Authorization: ${apiKey}"`}

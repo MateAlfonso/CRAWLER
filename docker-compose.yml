@@ -22,7 +22,7 @@ services:
       retries: 12
       start_period: 10s
 
-  # API de administración (sitios, fotos, cuenta).
+  # API de administración (sitios, snapshots, cuenta).
   api:
     <<: *backend
     environment:

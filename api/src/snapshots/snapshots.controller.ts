@@ -21,14 +21,14 @@ export class SnapshotsController {
   constructor(@Inject(SnapshotsService) private readonly snapshotsService: SnapshotsService) {}
 
   @Get('sites/:id/snapshots')
-  @ApiOperation({ summary: 'Listar las fotos de un sitio, de la más nueva a la más vieja' })
+  @ApiOperation({ summary: 'Listar los snapshots de un sitio, del más nuevo al más viejo' })
   @ApiOkResponse({ type: SnapshotResponseDto, isArray: true })
   findBySite(@CurrentAccount() account: AccountDocument, @Param('id') id: string) {
     return this.snapshotsService.findBySite(account._id, id);
   }
 
   @Get('snapshots/:id/documents')
-  @ApiOperation({ summary: 'Listar los documentos extraídos en una foto' })
+  @ApiOperation({ summary: 'Listar los documentos extraídos en un snapshot' })
   @ApiOkResponse({ type: CrawledDocumentResponseDto, isArray: true })
   findDocuments(@CurrentAccount() account: AccountDocument, @Param('id') id: string) {
     return this.snapshotsService.findDocuments(account._id, id);
